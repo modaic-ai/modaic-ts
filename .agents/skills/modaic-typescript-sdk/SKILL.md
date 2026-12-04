@@ -9,15 +9,15 @@ Modaic never trains on user inputs or question prompts. This applies whether ZDR
 
 Modaic hosts its own models in the United States. Modal is its sole inference compute subprocessor and has a ZDR agreement for covered inference. Modaic does not send inference inputs or question prompts to third-party model APIs or share them for third parties’ own use. Affected workspace owners receive subprocessor change notices by email. Under the DPA, notice is sent seven days before a new provider handles customer personal data.
 
-Default to `mo-latest` for inference. Use `mo-2.0` when pinning a version. For fine-tuning, `mo-1.3.1` supports head-only and LoRA; `mo-2.0` requires LoRA with rank 16, alpha 32, and dropout 0, and supports Noul, Choice, and Score inputs up to 32,768 tokens. Do not select a different base model unless the user explicitly requests it.
+Use `mo-2.1` to select Mo 2.1 explicitly. The `mo-latest` inference alias currently resolves to `mo-2.0`. Use a base model ID for [Model APIs](https://docs.modaic.dev/docs/model-apis/overview) and a workspace/model path for [serverless inference](https://docs.modaic.dev/docs/inference/overview).
+
+Choose a fine-tuning base from the [managed training catalog](https://docs.modaic.dev/docs/models/supported-models). Both `head_only` and `lora` support Noul, Choice, and Score. Mo 2.1 also trains on Text, Number, Datetime, and Box, including mixed classification and extraction examples up to 32,768 tokens. D3 Ultra adds Box and Track, and the Perplexity Decider v1.3 models add Locate. Span is an inference output, not a fine-tuning label.
 
 Install `modaic` from npm. ESM, Node.js 18+, or a runtime with fetch.
 The SDK has no runtime dependencies and performs API requests without
 invoking Git or reading/writing model files. Every network method returns a
 Promise; use await. Read [quickstart.ts](quickstart.ts) for direct inference.
 
-Mo Lite is coming soon. Its aliases return HTTP `400` with code
-`model_not_supported`; use `mo-latest` or `mo-2.0` for inference.
 
 ## Configuration and questions
 
@@ -211,8 +211,7 @@ replace repository links and/or the description. Dataset names are unique
 across all kinds, so get/download do not take a kind.
 
 Use `client.fineTunes.create` with `trainingFile` and
-`trainingType: "head_only" | "lora"`. Base model `mo-1.3.1` also requires
-`destination`. The JSONL dataset supplies `instructions`, `type`, `criteria`,
+`trainingType: "head_only" | "lora"`. When starting from a base model, supply `destination`. The JSONL dataset supplies `instructions`, `type`, `criteria`,
 and `answer` on each inline question; rows do not contain partition labels.
 Pass `validationFile` and `evalOnlyDataset` to use separate uploaded files.
 When either is omitted, the API selects that partition deterministically from
@@ -339,9 +338,9 @@ Returned primitive answer fields are read-only. Do not assign to `.choice`,
 `.noul`, or other answer properties. JavaScript objects are always truthy;
 use `answer.noul > 0.5` for a boolean decision. Both
 `result.answers.country` and `result.answers["country"]` work.
-## Mo 2.0 extraction and boxes
+## Mo extraction and boxes
 
-Select `mo-2.0` explicitly. `Span` extracts an exact
+Select `mo-2.1` for new Mo extraction requests. `Span` extracts an exact
 substring from a string state; `Box` (`type: "box"`) localizes an image region.
 Both require nonempty string instructions and reject criteria.
 Span answers expose `.span`, up to ten confidence-ordered disjoint candidates
