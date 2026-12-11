@@ -17,9 +17,9 @@ for (const [question, answer, attribute, expected] of cases) {
     const wire = definition;
     const client = new Modaic({ apiKey: "test", fetch: async (_url, init) => {
       expect(JSON.parse(String(init?.body)).questions).toEqual({ evidence: wire });
-      return Response.json({ model: "mo-2.0", answers: { evidence: answer }, usage: { input_tokens: 1, output_tokens: 1 } });
+      return Response.json({ model: "mo-2.1", answers: { evidence: answer }, usage: { input_tokens: 1, output_tokens: 1 } });
     }});
-    const result = await client.decisions.create({ model: "mo-2.0", state: "Paris", questions: { evidence: question } });
+    const result = await client.decisions.create({ model: "mo-2.1", state: "Paris", questions: { evidence: question } });
     const answerResult = result.answers.evidence;
     expect(answerResult).toBeInstanceOf(question.constructor);
     expect(attribute === "span" ? Reflect.get(answerResult, attribute).text : Reflect.get(answerResult, attribute)).toBe(expected);
@@ -27,31 +27,31 @@ for (const [question, answer, attribute, expected] of cases) {
     expect(answerResult.instructions).toBe(question.instructions);
     expect(answerResult.toJSON()).toEqual(answer);
     expect(JSON.parse(JSON.stringify(answerResult))).toEqual(answer);
-    await client.decisions.create({ model: "mo-2.0", state: "Paris", questions: { evidence: answerResult } });
+    await client.decisions.create({ model: "mo-2.1", state: "Paris", questions: { evidence: answerResult } });
     expect(() => Reflect.get(question, attribute)).toThrow("only available");
   });
 }
 
 test("dictionary nullable Span returns Span or null", async () => {
   let probability = 0.1;
-  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.0", answers: {
+  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.1", answers: {
     evidence: { type: "span", span: { text: "Paris", start: 0, end: 5, confidence: 1 }, spans: [{ text: "Paris", start: 0, end: 5, confidence: 1 }], confidence: 1 },
     __modaic_answerable_evidence: { type: "noul", noul: probability },
   }, usage: { input_tokens: 1, output_tokens: 1 } }) });
   const questions = { evidence: new Span({ instructions: "Find" }).nullable() };
-  const rejected = await client.decisions.create({ model: "mo-2.0", state: "Paris", questions });
+  const rejected = await client.decisions.create({ model: "mo-2.1", state: "Paris", questions });
   expect(rejected.answers.evidence).toBeNull();
   probability = 0.9;
-  const accepted = await client.decisions.create({ model: "mo-2.0", state: "Paris", questions });
+  const accepted = await client.decisions.create({ model: "mo-2.1", state: "Paris", questions });
   expect(accepted.answers.evidence).toBeInstanceOf(Span);
   expect(accepted.answers.evidence?.span.start).toBe(0);
 });
 
 test("dictionary and saved-model responses hydrate public classes", async () => {
-  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.0", answers: {
+  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.1", answers: {
     evidence: { type: "span", span: { text: "Paris", start: 0, end: 5, confidence: 1 }, spans: [{ text: "Paris", start: 0, end: 5, confidence: 1 }], confidence: 1 },
   }, usage: { input_tokens: 1, output_tokens: 1 } }) });
-  const result = await client.decisions.create({ model: "mo-2.0", state: "Paris", questions: { evidence: new Span({ instructions: "Find" }) } });
+  const result = await client.decisions.create({ model: "mo-2.1", state: "Paris", questions: { evidence: new Span({ instructions: "Find" }) } });
   expect(result.answers.evidence).toBeInstanceOf(Span);
   expect(result.answers.evidence.name).toBe("evidence");
   const saved = await client.decisions.create({ model: "acme/model", state: "Paris" });
@@ -61,18 +61,18 @@ test("dictionary and saved-model responses hydrate public classes", async () => 
 });
 
 test("wrong dictionary answer type fails validation", async () => {
-  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.0", answers: {
+  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.1", answers: {
     answer: { type: "noul", noul: 0.9 },
   }, usage: { input_tokens: 1, output_tokens: 1 } }) });
-  await expect(client.decisions.create({ model: "mo-2.0", state: "Paris", questions: { answer: new Span({ instructions: "Find" }) } })).rejects.toBeInstanceOf(ModaicConnectionError);
+  await expect(client.decisions.create({ model: "mo-2.1", state: "Paris", questions: { answer: new Span({ instructions: "Find" }) } })).rejects.toBeInstanceOf(ModaicConnectionError);
 });
 
 
 test("malformed dictionary answer fields are rejected", async () => {
-  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.0", answers: {
+  const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ model: "mo-2.1", answers: {
     answer: { type: "span", span: { text: "Paris", start: 5, end: 0, confidence: 1 }, spans: [{ text: "Paris", start: 5, end: 0, confidence: 1 }], confidence: 1 },
   }, usage: { input_tokens: 1, output_tokens: 1 } }) });
-  await expect(client.decisions.create({ model: "mo-2.0", state: "Paris", questions: { answer: new Span({ instructions: "Find" }) } })).rejects.toBeInstanceOf(ModaicConnectionError);
+  await expect(client.decisions.create({ model: "mo-2.1", state: "Paris", questions: { answer: new Span({ instructions: "Find" }) } })).rejects.toBeInstanceOf(ModaicConnectionError);
 });
 
 
@@ -80,9 +80,9 @@ test("direct instances and classes are rejected before HTTP", async () => {
   let called = false;
   const client = new Modaic({ apiKey: "test", fetch: async () => { called = true; return Response.json({}); } });
   // @ts-expect-error questions must be a dictionary.
-  await expect(client.decisions.create({ model: "mo-2.0", state: "Paris", questions: new Span({ instructions: "Find" }) })).rejects.toThrow("dictionary");
+  await expect(client.decisions.create({ model: "mo-2.1", state: "Paris", questions: new Span({ instructions: "Find" }) })).rejects.toThrow("dictionary");
   // @ts-expect-error Constructor classes are not question dictionaries.
-  await expect(client.decisions.create({ model: "mo-2.0", state: "Paris", questions: Span })).rejects.toThrow("dictionary");
+  await expect(client.decisions.create({ model: "mo-2.1", state: "Paris", questions: Span })).rejects.toThrow("dictionary");
   expect(called).toBe(false);
 });
 
@@ -91,9 +91,9 @@ test("dictionary key overrides an optional constructor name", async () => {
   const question = new Span({ name: "other", instructions: "Find" });
   const client = new Modaic({ apiKey: "test", fetch: async (_url, init) => {
     expect(JSON.parse(String(init?.body)).questions).toEqual({ evidence: { type: "span", instructions: "Find" } });
-    return Response.json({ model: "mo-2.0", answers: { evidence: { type: "span", span: { text: "Paris", start: 0, end: 5, confidence: 1 }, spans: [{ text: "Paris", start: 0, end: 5, confidence: 1 }], confidence: 1 } }, usage: { input_tokens: 1, output_tokens: 1 } });
+    return Response.json({ model: "mo-2.1", answers: { evidence: { type: "span", span: { text: "Paris", start: 0, end: 5, confidence: 1 }, spans: [{ text: "Paris", start: 0, end: 5, confidence: 1 }], confidence: 1 } }, usage: { input_tokens: 1, output_tokens: 1 } });
   } });
-  const result = await client.decisions.create({ model: "mo-2.0", state: "Paris", questions: { evidence: question } });
+  const result = await client.decisions.create({ model: "mo-2.1", state: "Paris", questions: { evidence: question } });
   expect(result.answers.evidence.name).toBe("evidence");
   expect(question.name).toBe("other");
 });

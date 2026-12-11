@@ -9,7 +9,7 @@ Modaic never trains on user inputs or question prompts. This applies whether ZDR
 
 Modaic hosts its own models in the United States. Modal is its sole inference compute subprocessor and has a ZDR agreement for covered inference. Modaic does not send inference inputs or question prompts to third-party model APIs or share them for third parties’ own use. Affected workspace owners receive subprocessor change notices by email. Under the DPA, notice is sent seven days before a new provider handles customer personal data.
 
-Use `mo-2.1` to select Mo 2.1 explicitly. The `mo-latest` inference alias currently resolves to `mo-2.0`. Use a base model ID for [Model APIs](https://docs.modaic.dev/docs/model-apis/overview) and a workspace/model path for [serverless inference](https://docs.modaic.dev/docs/inference/overview).
+Use `mo-2.1` to select Mo 2.1 explicitly. The `mo-latest` inference alias resolves to `mo-2.1`. Use a base model ID for [Model APIs](https://docs.modaic.dev/docs/model-apis/overview) and a workspace/model path for [serverless inference](https://docs.modaic.dev/docs/inference/overview).
 
 Choose a fine-tuning base from the [managed training catalog](https://docs.modaic.dev/docs/models/supported-models). Both `head_only` and `lora` support Noul, Choice, and Score. Mo 2.1 also trains on Text, Number, Datetime, and Box, including mixed classification and extraction examples up to 32,768 tokens. D3 Ultra adds Box and Track, and the Perplexity Decider v1.3 models add Locate. Span is an inference output, not a fine-tuning label.
 
@@ -215,7 +215,7 @@ Use `client.fineTunes.create` with `trainingFile` and
 and `answer` on each inline question; rows do not contain partition labels.
 Pass `validationFile` and `evalOnlyDataset` to use separate uploaded files.
 When either is omitted, the API selects that partition deterministically from
-the training file. For Mo 2.0 image training, use LoRA. Supply named PNG/JPEG/WebP assets
+the training file. For Mo 2.1 image training, use LoRA. Supply named PNG/JPEG/WebP assets
 with raw base64 in `data_base64` and reference their IDs in the input.
 This applies to training, validation, and evaluation files. Referenced
 image URLs are rejected with `fine_tune_image_url_unsupported`.
@@ -297,7 +297,7 @@ Answers are public primitive instances. Use `Choice.choice`, `Score.score`,
 
 ```typescript
 const result = await client.predictions.create({
-  model: "mo-2.0", state: "The event is in Paris.",
+  model: "mo-2.1", state: "The event is in Paris.",
   questions: { evidence: new Span({ instructions: "Find the city name" }) },
 });
 result.answers.evidence.span.text;
@@ -351,7 +351,7 @@ code units and end is exclusive. Box answers contain
 Pass inline `assets` to predictions.create, mapping an asset ID to
 `{type: "image", format: "png", dataBase64: "..."}`. Reference IDs in
 state, instructions or supported criteria; no separate upload is required.
-`mo-latest` selects `mo-2.0`.
+`mo-latest` resolves to `mo-2.1`.
 
 The API and SDK use the same `type: "span"` contract.
 
@@ -362,7 +362,7 @@ API. Confidence is separate from variance.
 
 ## Continue training from a completed fine-tune
 
-To train on new data after a successful Mo 2.0 LoRA run, select its published
+To train on new data after a successful Mo 2.1 LoRA run, select its published
 revision in `model` (for example, `acme/support-priority@v1`) and select LoRA.
 The new job loads the saved adapter and classification head, uses the saved
 question instructions, and starts a fresh optimizer at step zero.

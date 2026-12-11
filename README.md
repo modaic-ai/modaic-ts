@@ -9,7 +9,7 @@ System One models for your task. Run predictions, manage custom models and
 datasets, and start instruction optimization or fine-tuning jobs.
 
 Mo Lite is coming soon. Its aliases return HTTP `400` with code
-`model_not_supported`; use `mo-latest` or `mo-2.0` for inference.
+`model_not_supported`; use `mo-latest` or `mo-2.1` for inference.
 
 ## Question objects
 
@@ -159,7 +159,7 @@ selected deterministically from the training file.
 
 ```typescript
 const job = await modaic.fineTunes.create({
-  model: "mo-1.3.1",
+  model: "mo-2.1",
   destination: "acme/support-priority",
   trainingFile: "support-hard-labels",
   trainingType: "lora",
@@ -171,7 +171,7 @@ const finished = await modaic.fineTunes.wait(job.id);
 
 Once `finished.status === "done"`, call `acme/support-priority` normally. Pin an
 immutable published checkpoint with `acme/support-priority@<full-commit-sha>`.
-Fine-tuning supports `mo-1.3.1` (head-only or LoRA) and `mo-2.0` (LoRA only). For `mo-2.0`, use rank 16, alpha 32, and dropout 0 with Noul, Choice, or Score inputs up to 32,768 tokens.
+Fine-tuning supports `mo-2.1` (both `head_only` and `lora`), supporting Noul, Choice, Score, Text, Number, Datetime, and Box inputs up to 32,768 tokens.
 
 ## Model-bound resources
 
@@ -351,7 +351,7 @@ Answers are public primitive instances. Use `Choice.choice`, `Score.score`,
 
 ```typescript
 const result = await client.predictions.create({
-  model: "mo-2.0", state: "The event is in Paris.",
+  model: "mo-2.1", state: "The event is in Paris.",
   questions: { evidence: new Span({ instructions: "Find the city name" }) },
 });
 result.answers.evidence.span.text;
@@ -387,9 +387,9 @@ responses are supported, including when a custom response schema is supplied.
 Box `.confidence` is `number | null`, matching the shared TypeSafe response
 contract. JavaScript object keys remain strings at runtime; Score maps support
 numeric property indexing as normal JavaScript objects do.
-## Mo 2.0 extraction and boxes
+## Mo 2.1 extraction and boxes
 
-Select `mo-2.0` explicitly. `Span` extracts an exact
+Select `mo-2.1` explicitly. `Span` extracts an exact
 substring from a string state; `Box` (`type: "box"`) localizes an image region.
 Both require nonempty string instructions and reject criteria.
 Span answers expose `.span`, up to ten confidence-ordered disjoint candidates
@@ -400,7 +400,7 @@ code units and end is exclusive. Box answers contain
 Pass inline `assets` to predictions.create, mapping an asset ID to
 `{type: "image", format: "png", dataBase64: "..."}`. Reference IDs in
 state, instructions or supported criteria; no separate upload is required.
-`mo-latest` selects `mo-2.0`.
+`mo-latest` resolves to `mo-2.1`.
 
 The API and SDK use the same `type: "span"` contract.
 

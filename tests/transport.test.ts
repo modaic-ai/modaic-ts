@@ -60,7 +60,7 @@ test("custom base URL, trailing slash, and headers apply to bound resources", as
     if (request.method === "POST") return Response.json({ id: "model-1", workspace: "acme", slug: "support" });
     return Response.json({ items: [], page: 1, pageSize: 30, total: 0, totalPages: 0 });
   } });
-  const model = await modaic.models.create({ workspace: "acme", slug: "support", model: "mo-fast" });
+  const model = await modaic.models.create({ workspace: "acme", slug: "support", model: "mo-2.1" });
   await model.examples.list();
   expect(requests[0]!.url).toBe("https://example.test/v1/models");
   expect(requests[1]!.url).toBe("https://example.test/v1/models/acme/support/examples?page=1&pageSize=30");

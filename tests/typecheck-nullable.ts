@@ -23,7 +23,7 @@ export async function check(client: Modaic, bound: ModelDecisions,
 
 
 export async function dictionaryTypes(client: Modaic): Promise<void> {
-  const result = await client.decisions.create({ model: "mo-2.0", state: "Paris", questions: {
+  const result = await client.decisions.create({ model: "mo-2.1", state: "Paris", questions: {
     evidence: new Span({ instructions: "Find" }),
     country: new Choice({ criteria: { fr: "France", us: "United States" } }),
     severity: new Score({ criteria: ["Low", "High"] }),

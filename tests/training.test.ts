@@ -26,7 +26,7 @@ function fineTuneJson() {
     sourceCommitSha: COMMIT,
     resultCommitSha: "c".repeat(40),
     training_type: "lora",
-    preset: "mo131_lora_head_v1",
+    preset: "mo21_lora_head_v1",
     progress: { step: 4 },
     result: {
       metrics: { loss: 0.1 },
@@ -99,7 +99,7 @@ describe("fine-tuning", () => {
     });
 
     const created = await modaic.fineTunes.create({
-      model: "mo-1.3.1",
+      model: "mo-2.1",
       destination: "acme/color-model",
       trainingFile: "hard-labels",
       trainingType: "lora",
@@ -122,7 +122,7 @@ describe("fine-tuning", () => {
 
     const body = await requests[0]!.json();
     expect(body).toEqual({
-      model: "mo-1.3.1",
+      model: "mo-2.1",
       destination: "acme/color-model",
       training_file: "hard-labels",
       training_type: "lora",
