@@ -16,7 +16,7 @@ test("native text, span, and datetime infer their answers and compose nullabilit
     expect(wire.questions.when.criteria.format).toBe("YYYY-MM-DD");
     expect(wire.questions.quote.type).toBe("span");
     expect(wire.questions.summary.type).toBe("text");
-    return Response.json({ model: "mo-2.0", answers: {
+    return Response.json({ model: "mo-2.1", answers: {
       when: { type: "datetime", datetime: "2024-02-29", confidence: 1 },
       __modaic_answerable_when: { type: "noul", noul: 0.9 },
       summary: { type: "text", text: "", confidence: 1 },
@@ -24,7 +24,7 @@ test("native text, span, and datetime infer their answers and compose nullabilit
       __modaic_answerable_quote: { type: "noul", noul: 0.1 },
     }, usage: { input_tokens: 1, output_tokens: 1 } });
   }});
-  const result = await client.decisions.create({ model: "mo-2.0", state: "Paris", questions: {
+  const result = await client.decisions.create({ model: "mo-2.1", state: "Paris", questions: {
     when: new Datetime({ instructions: "When?", format: "YYYY-MM-DD" }).nullable(),
     summary: new Text({ instructions: "Summarize" }),
     quote: new Span({ instructions: "City passage?" }).nullable(),
@@ -53,11 +53,11 @@ for (const [question, format, value] of [
   test(`datetime subclass ${question.constructor.name} retains defaults and identity`, async () => {
     const client = new Modaic({ apiKey: "test", fetch: async (_url, init) => {
       expect(JSON.parse(String(init?.body)).questions.when.criteria.format).toBe(format);
-      return Response.json({ model: "mo-2.0", answers: {
+      return Response.json({ model: "mo-2.1", answers: {
         when: { type: "datetime", datetime: value, confidence: 1 },
       }, usage: { input_tokens: 1, output_tokens: 1 } });
     } });
-    const result = await client.decisions.create({ model: "mo-2.0", state: {}, questions: { when: question } });
+    const result = await client.decisions.create({ model: "mo-2.1", state: {}, questions: { when: question } });
     expect(result.answers.when).toBeInstanceOf(question.constructor);
     expect(result.answers.when).toBeInstanceOf(Datetime);
     expect(result.answers.when.datetime).toBe(value);

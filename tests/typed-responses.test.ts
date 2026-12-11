@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Modaic, ModaicConnectionError, type ResponseSchema } from "../src/index.js";
 
 const BODY = {
-  model: "modaic/mo-fast",
+  model: "mo-2.1",
   answers: {
     photo_matches: { type: "noul", noul: 0.94 },
     condition: {
@@ -32,7 +32,7 @@ function client(body: unknown = BODY) {
 
 test("a zod schema narrows the result and validates the mapped response", async () => {
   const result = await client().decisions.create({
-    model: "modaic/mo-fast",
+    model: "mo-2.1",
     state: { listing: "Vintage leather jacket" },
     schema: ListingReview,
   });
@@ -65,7 +65,7 @@ test("the schema validates on bound model decisions too", async () => {
             },
       ),
   });
-  const model = await modaic.models.create({ workspace: "acme", slug: "listings", model: "mo-fast" });
+  const model = await modaic.models.create({ workspace: "acme", slug: "listings", model: "mo-2.1" });
   const result = await model.decisions.create({ state: {}, schema: ListingReview });
   expect(result.answers.photo_matches.noul).toBe(0.94);
 });
@@ -79,14 +79,14 @@ test("schema is never sent to the API", async () => {
       return Response.json(BODY);
     },
   });
-  await modaic.decisions.create({ model: "modaic/mo-fast", state: {}, schema: ListingReview });
+  await modaic.decisions.create({ model: "mo-2.1", state: {}, schema: ListingReview });
   expect(JSON.parse(sent)).not.toHaveProperty("schema");
 });
 
 test("a response that does not match the schema raises ModaicConnectionError", async () => {
   const missing = { ...BODY, answers: { condition: BODY.answers.condition } };
   const call = client(missing).decisions.create({
-    model: "modaic/mo-fast",
+    model: "mo-2.1",
     state: {},
     schema: ListingReview,
   });
@@ -97,7 +97,7 @@ test("a response that does not match the schema raises ModaicConnectionError", a
 });
 
 test("omitting the schema returns the untouched DecisionResponse", async () => {
-  const result = await client().decisions.create({ model: "modaic/mo-fast", state: {} });
+  const result = await client().decisions.create({ model: "mo-2.1", state: {} });
   expect(result.usage.inputTokens).toBe(1186);
   expect(result.answers.photo_matches).toEqual({ type: "noul", noul: 0.94 });
 });
@@ -107,9 +107,9 @@ test("any parse-shaped validator works, not just zod", async () => {
     parse: (value) => ({ tag: (value as { model: string }).model.toUpperCase() }),
   };
   const result = await client().decisions.create({
-    model: "modaic/mo-fast",
+    model: "mo-2.1",
     state: {},
     schema,
   });
-  expect(result.tag).toBe("MODAIC/MO-FAST");
+  expect(result.tag).toBe("MO-2.1");
 });

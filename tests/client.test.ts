@@ -197,17 +197,17 @@ describe("regressions for model-bound resources", () => {
     const { modaic, requests } = setup((request) => {
       if (new URL(request.url).pathname.endsWith("/systemone")) {
         return Response.json({
-          model: "mo-fast", answers: { refund: { type: "noul", noul: 0.9 } },
+          model: "mo-2.1", answers: { refund: { type: "noul", noul: 0.9 } },
           usage: { input_tokens: 10, output_tokens: 1, reasoning_tokens: 0 },
           thinking: { refund: thinking },
         });
       }
       return responseFor(request);
     });
-    const params = { state, model: "mo-fast", questions: { refund: { type: "noul" as const } }, reasoningEffort: "low" as const };
+    const params = { state, model: "mo-2.1", questions: { refund: { type: "noul" as const } }, reasoningEffort: "low" as const };
     const result = await modaic.predictions.create(params);
     expect(await requests[0]!.json()).toEqual({
-      state, model: "mo-fast", questions: params.questions, reasoning_effort: "low",
+      state, model: "mo-2.1", questions: params.questions, reasoning_effort: "low",
     });
     expect(params.reasoningEffort).toBe("low");
     expect(result.usage.reasoningTokens).toBe(0);
@@ -221,10 +221,10 @@ describe("regressions for model-bound resources", () => {
       state, model: "farouk1/support-triage", reasoning_effort: "xhigh",
     });
     expect(bound.thinking?.refund?.maxTokens).toBeNull();
-    await modaic.predictions.create({ model: "mo-fast", state, questions: params.questions });
-    expect(await requests[3]!.json()).toEqual({ model: "mo-fast", state, questions: params.questions });
+    await modaic.predictions.create({ model: "mo-2.1", state, questions: params.questions });
+    expect(await requests[3]!.json()).toEqual({ model: "mo-2.1", state, questions: params.questions });
     const noReasoning = setup();
-    const plain = await noReasoning.modaic.predictions.create({ model: "mo-fast", state, questions: params.questions });
+    const plain = await noReasoning.modaic.predictions.create({ model: "mo-2.1", state, questions: params.questions });
     expect(plain.usage.reasoningTokens).toBeUndefined();
     expect(plain.thinking).toBeUndefined();
   });
@@ -234,7 +234,7 @@ describe("regressions for model-bound resources", () => {
       { code: "invalid_image", detail: "Invalid image" }, { status: 422 },
     ));
     await expect(modaic.predictions.create({
-      model: "mo-fast", state: { type: "image_url", image_url: { url: "bad" } },
+      model: "mo-2.1", state: { type: "image_url", image_url: { url: "bad" } },
       questions: { refund: { type: "noul" } },
     })).rejects.toMatchObject({ status: 422, code: "invalid_image" });
   });
@@ -370,8 +370,8 @@ describe("regressions for model-bound resources", () => {
       if (new URL(request.url).pathname.endsWith("/systemone")) return responseFor(request);
       return Response.json({ items: [], instructionOptimizations: [], batchPredictions: [] });
     } });
-    const first = await makeClient("key-a").models.create({ workspace: "team-a", slug: "first", model: "mo-fast" });
-    const second = await makeClient("key-b").models.create({ workspace: "team-b", slug: "second", model: "mo-fast" });
+    const first = await makeClient("key-a").models.create({ workspace: "team-a", slug: "first", model: "mo-2.1" });
+    const second = await makeClient("key-b").models.create({ workspace: "team-b", slug: "second", model: "mo-2.1" });
     requests.length = 0;
     await Promise.all([first, second].map(async (model) => {
       await model.predictions.create({ state: {} });
@@ -500,7 +500,7 @@ describe("Modaic", () => {
   test.each(["create", "get", "update"] as const)("binds examples and jobs on models.%s", async (method) => {
     const { modaic, requests } = setup();
     const model = method === "create"
-      ? await modaic.models.create({ workspace: "farouk1", slug: "support-triage", model: "mo-fast" })
+      ? await modaic.models.create({ workspace: "farouk1", slug: "support-triage", model: "mo-2.1" })
       : method === "get"
         ? await modaic.models.get("farouk1", "support-triage")
         : await modaic.models.update(MODEL_ID, { description: "Updated" });
@@ -552,7 +552,7 @@ describe("Modaic", () => {
   test.each(["create", "get", "update"] as const)("binds decisions on models.%s without serializing client state", async (method) => {
     const { modaic, requests } = setup();
     const model = method === "create"
-      ? await modaic.models.create({ workspace: "farouk1", slug: "support-triage", model: "mo-fast" })
+      ? await modaic.models.create({ workspace: "farouk1", slug: "support-triage", model: "mo-2.1" })
       : method === "get"
         ? await modaic.models.get("farouk1", "support-triage")
         : await modaic.models.update(MODEL_ID, { description: "Updated" });
@@ -609,7 +609,7 @@ describe("Modaic", () => {
         criteria: { normal: "Routine issue", high: "Urgent blocker" },
       },
     };
-    for (const model of ["mo-fast", "typesafe/jev-latest"]) {
+    for (const model of ["mo-2.1", "typesafe/jev-latest"]) {
       const params = { workspace: "acme", slug: "support-priority", questions, model };
       const modelResponse = await modaic.models.create(params);
       expect(modelResponse.id).toBe(MODEL_ID);
@@ -636,7 +636,7 @@ describe("Modaic", () => {
     expect(result.exampleId).toBe(EXAMPLE_ID);
     expect(result.usage.inputTokens).toBe(10);
     expect((await modaic.models.list()).models[0]?.repositoryId).toBe(MODEL_ID);
-    await modaic.models.create({ workspace: "farouk1", slug: "support-triage", model: "mo-fast" });
+    await modaic.models.create({ workspace: "farouk1", slug: "support-triage", model: "mo-2.1" });
     await modaic.models.get("farouk1", "support-triage");
     await modaic.models.update(MODEL_ID, { description: null, model: "typesafe/jev-latest" });
     await modaic.models.delete(MODEL_ID);

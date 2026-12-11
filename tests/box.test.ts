@@ -3,7 +3,7 @@ import { Box, Modaic, ModaicConnectionError } from "../src/index.js";
 
 const coordinates = { top: 0.1, bottom: 0.8, left: 0.2, right: 0.9 };
 function payload(box = coordinates) {
-  return { model: "mo-2.0", answers: { region: { type: "box", box, confidence: 0.9 } }, usage: { input_tokens: 1, output_tokens: 1 } };
+  return { model: "mo-2.1", answers: { region: { type: "box", box, confidence: 0.9 } }, usage: { input_tokens: 1, output_tokens: 1 } };
 }
 
 test("Box constructor infers coordinates and preserves the request shape", async () => {
@@ -11,7 +11,7 @@ test("Box constructor infers coordinates and preserves the request shape", async
     expect(JSON.parse(String(init?.body)).questions).toEqual({ region: { type: "box", instructions: "Find" } });
     return Response.json(payload());
   } });
-  const result = await client.decisions.create({ model: "mo-2.0", state: {}, questions: { region: new Box({ instructions: "Find" }) } });
+  const result = await client.decisions.create({ model: "mo-2.1", state: {}, questions: { region: new Box({ instructions: "Find" }) } });
   expect(result.answers.region).toBeInstanceOf(Box);
   const top: number = result.answers.region.box.top;
   expect(top).toBe(0.1);
@@ -29,7 +29,7 @@ test("Box supports nullable composition", async () => {
   const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({ ...payload(), answers: {
     ...payload().answers, __modaic_answerable_region: { type: "noul", noul: 0.1 },
   } }) });
-  const result = await client.decisions.create({ model: "mo-2.0", state: {}, questions: { region: new Box({ instructions: "Find" }).nullable() } });
+  const result = await client.decisions.create({ model: "mo-2.1", state: {}, questions: { region: new Box({ instructions: "Find" }).nullable() } });
   expect(result.answers.region).toBeNull();
 });
 
@@ -45,7 +45,7 @@ test("Box confidence may be null", async () => {
   const client = new Modaic({ apiKey: "test", fetch: async () => Response.json({
     ...payload(), answers: { region: { ...payload().answers.region, confidence: null } },
   }) });
-  const result = await client.decisions.create({ model: "mo-2.0", state: {}, questions: { region: new Box({ instructions: "Find" }) } });
+  const result = await client.decisions.create({ model: "mo-2.1", state: {}, questions: { region: new Box({ instructions: "Find" }) } });
   const confidence: number | null = result.answers.region.confidence;
   expect(confidence).toBeNull();
   expect(result.answers.region.box.top).toBe(0.1);
