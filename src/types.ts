@@ -156,6 +156,12 @@ export interface Entity {
 }
 
 export interface ModelSummary {
+  modelId?: string;
+  displayName?: string;
+  modelApiSupported?: boolean;
+  serverlessSupported?: boolean;
+  trainingSupported?: boolean;
+  isCustom?: boolean;
   name: string;
   description: string;
   type: "base" | "repository";

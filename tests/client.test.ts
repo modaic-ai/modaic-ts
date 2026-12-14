@@ -97,6 +97,12 @@ function responseFor(request: Request): Response {
           description: "Support model",
           type: "repository",
           repository_id: MODEL_ID,
+          model_id: "farouk1/support-triage",
+          display_name: "support-triage",
+          model_api_supported: false,
+          serverless_supported: true,
+          training_supported: true,
+          is_custom: true,
         },
       ],
     });
@@ -635,7 +641,15 @@ describe("Modaic", () => {
     });
     expect(result.exampleId).toBe(EXAMPLE_ID);
     expect(result.usage.inputTokens).toBe(10);
-    expect((await modaic.models.list()).models[0]?.repositoryId).toBe(MODEL_ID);
+    expect((await modaic.models.list()).models[0]).toMatchObject({
+      repositoryId: MODEL_ID,
+      modelId: "farouk1/support-triage",
+      displayName: "support-triage",
+      modelApiSupported: false,
+      serverlessSupported: true,
+      trainingSupported: true,
+      isCustom: true,
+    });
     await modaic.models.create({ workspace: "farouk1", slug: "support-triage", model: "mo-2.1" });
     await modaic.models.get("farouk1", "support-triage");
     await modaic.models.update(MODEL_ID, { description: null, model: "typesafe/jev-latest" });

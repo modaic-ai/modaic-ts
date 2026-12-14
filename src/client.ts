@@ -64,7 +64,13 @@ interface WireDecisionResponse
   prediction_id?: string;
 }
 
-interface WireModelSummary extends Omit<ModelSummary, "repositoryId"> {
+interface WireModelSummary extends Pick<ModelSummary, "name" | "description" | "type"> {
+  model_id?: string;
+  display_name?: string;
+  model_api_supported?: boolean;
+  serverless_supported?: boolean;
+  training_supported?: boolean;
+  is_custom?: boolean;
   repository_id?: string;
 }
 
@@ -152,6 +158,12 @@ function mapModels(response: { models: WireModelSummary[] }): ModelList {
       name: model.name,
       description: model.description,
       type: model.type,
+      ...(model.model_id === undefined ? {} : { modelId: model.model_id }),
+      ...(model.display_name === undefined ? {} : { displayName: model.display_name }),
+      ...(model.model_api_supported === undefined ? {} : { modelApiSupported: model.model_api_supported }),
+      ...(model.serverless_supported === undefined ? {} : { serverlessSupported: model.serverless_supported }),
+      ...(model.training_supported === undefined ? {} : { trainingSupported: model.training_supported }),
+      ...(model.is_custom === undefined ? {} : { isCustom: model.is_custom }),
       ...(model.repository_id === undefined ? {} : { repositoryId: model.repository_id }),
     })),
   };

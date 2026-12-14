@@ -19,6 +19,10 @@ invoking Git or reading/writing model files. Every network method returns a
 Promise; use await. Read [quickstart.ts](quickstart.ts) for direct inference.
 
 
+## Model discovery
+
+Use `await client.models.list()` to check model capabilities. Show `displayName` and send `modelId` in requests. Check `modelApiSupported` for direct calls, `isCustom` and `serverlessSupported` together for custom inference, and `trainingSupported` for fine-tuning. Training-only models cannot serve predictions on Modaic.
+
 ## Configuration and questions
 
 ```typescript
