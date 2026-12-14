@@ -117,9 +117,29 @@ export interface ResponseSchema<T> {
   parse(value: unknown): T;
 }
 
+export interface ImageAsset {
+  type?: "image";
+  format: "png" | "jpg" | "jpeg";
+  dataBase64: string;
+}
+
+export interface AudioAsset {
+  type: "audio";
+  format: "wav" | "mp3";
+  dataBase64: string;
+}
+
+export interface VideoAsset {
+  type: "video";
+  format: "mp4" | "webm";
+  dataBase64: string;
+}
+
+export type InlineAsset = ImageAsset | AudioAsset | VideoAsset;
+
 export type DecisionQuestions = Record<string, QuestionInput>;
 export interface CreateDecisionParams<Q extends DecisionQuestions = Record<string, Question>> {
-  assets?: Record<string, { type?: "image"; format: "png" | "jpg" | "jpeg"; dataBase64: string }>;
+  assets?: Record<string, InlineAsset>;
   state: JsonValue;
   model: string;
   questions?: Q;

@@ -94,7 +94,18 @@ function decisionBody(params: AnyDecisionParams & { schema?: ResponseSchema<unkn
   return {
     body: {
       ...rest,
-      ...(assets === undefined ? {} : { assets: Object.fromEntries(Object.entries(assets).map(([id, asset]) => [id, { type: asset.type, format: asset.format, data_base64: asset.dataBase64 }])) }),
+      ...(assets === undefined ? {} : {
+        assets: Object.fromEntries(
+          Object.entries(assets).map(([id, asset]) => [
+            id,
+            {
+              ...(asset.type === undefined ? {} : { type: asset.type }),
+              format: asset.format,
+              data_base64: asset.dataBase64,
+            },
+          ]),
+        ),
+      }),
       ...(reasoningEffort === undefined ? {} : { reasoning_effort: reasoningEffort }),
       ...(exampleId === undefined ? {} : { example_id: exampleId }),
     },

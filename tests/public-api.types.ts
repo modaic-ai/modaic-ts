@@ -1,11 +1,26 @@
 // Compiled by typecheck, never executed. These errors must remain type errors.
-import type { CreatedModel, DecisionRecord, ExampleDecision, Model, Modaic } from "../src/index.js";
+import type { AudioAsset, CreatedModel, DecisionRecord, ExampleDecision, ImageAsset, InlineAsset, Model, Modaic, VideoAsset } from "../src/index.js";
 
 export async function publicContract(client: Modaic, created: CreatedModel, fetched: Model) {
   const workspace: string = created.workspace;
   const slug: string = fetched.workspace.slug;
   await created.predictions.create({ state: {}, capture: false });
   await created.predictions.create({ state: { image: { type: "image_url", image_url: { url: "https://example.test/photo.jpg" } } }, reasoningEffort: "low" });
+  const imageAsset: ImageAsset = { type: "image", format: "png", dataBase64: "aGVsbG8=" };
+  const audioAsset: AudioAsset = { type: "audio", format: "mp3", dataBase64: "SUQzAw==" };
+  const videoAsset: VideoAsset = { type: "video", format: "mp4", dataBase64: "AAAAIGZ0eXA=" };
+  const mediaAssets: Record<string, InlineAsset> = { img: imageAsset, clip: audioAsset, vid: videoAsset };
+  await client.predictions.create({
+    model: "cloudflare/clef-omni",
+    state: { img: "img", clip: "clip", vid: "vid" },
+    assets: mediaAssets,
+    questions: { ok: { type: "noul", instructions: "Does clip match vid?" } },
+  });
+  // @ts-expect-error Audio assets only allow wav or mp3 formats.
+  const badAudio: AudioAsset = { type: "audio", format: "mp4", dataBase64: "AAAA" };
+  // @ts-expect-error Video assets only allow mp4 or webm formats.
+  const badVideo: VideoAsset = { type: "video", format: "wav", dataBase64: "AAAA" };
+  void [badAudio, badVideo];
   await fetched.examples.annotate("example", { groundTruth: { refund: false } });
   await created.jobs.batchDecisions.create({ scope: "all", idempotencyKey: "key" });
   await fetched.jobs.instructionOptimizations.create({ trainingFile: "train", branch: "main", sourceCommitSha: "sha", maxMetricCalls: 10, idempotencyKey: "key" });

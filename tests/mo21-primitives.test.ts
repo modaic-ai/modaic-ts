@@ -43,6 +43,43 @@ test("inline assets retain IDs and map only the asset byte field to wire casing"
   expect(result.answers.region?.type).toBe("box");
 });
 
+test("audio and video inline assets serialize to wire casing for clef-omni", async () => {
+  const client = new Modaic({ apiKey: "test", fetch: async (_url, init) => {
+    const body = JSON.parse(init?.body as string);
+    expect(body.model).toBe("cloudflare/clef-omni");
+    expect(body.assets).toEqual({
+      "call-wav": { type: "audio", format: "wav", data_base64: "UklGRg==" },
+      "call-mp3": { type: "audio", format: "mp3", data_base64: "SUQzAw==" },
+      "demo-mp4": { type: "video", format: "mp4", data_base64: "AAAAIGZ0eXA=" },
+      "demo-webm": { type: "video", format: "webm", data_base64: "GkXfoQ==" },
+    });
+    return Response.json({
+      model: "cloudflare/clef-omni",
+      usage: { input_tokens: 120, output_tokens: 0 },
+      answers: {
+        escalated: { type: "noul", noul: 0.92 },
+      },
+    });
+  } });
+  const result = await client.predictions.create({
+    model: "cloudflare/clef-omni",
+    state: { call: "call-wav", clip: "demo-mp4" },
+    assets: {
+      "call-wav": { type: "audio", format: "wav", dataBase64: "UklGRg==" },
+      "call-mp3": { type: "audio", format: "mp3", dataBase64: "SUQzAw==" },
+      "demo-mp4": { type: "video", format: "mp4", dataBase64: "AAAAIGZ0eXA=" },
+      "demo-webm": { type: "video", format: "webm", dataBase64: "GkXfoQ==" },
+    },
+    questions: {
+      escalated: {
+        type: "noul",
+        instructions: "Did call-wav escalate relative to call-mp3 and demo-webm?",
+      },
+    },
+  });
+  expect(result.answers.escalated.noul).toBe(0.92);
+});
+
 test("Span preserves its nested value through nullable inference", async () => {
   for (const probability of [0.4, 0.5]) {
     const client = new Modaic({ apiKey: "test", fetch: async (_url, init) => {
