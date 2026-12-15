@@ -9,7 +9,7 @@ Modaic never trains on user inputs or question prompts. This applies whether ZDR
 
 Modaic hosts its own models in the United States. Modal is its sole inference compute subprocessor and has a ZDR agreement for covered inference. Modaic does not send inference inputs or question prompts to third-party model APIs or share them for third parties’ own use. Affected workspace owners receive subprocessor change notices by email. Under the DPA, notice is sent seven days before a new provider handles customer personal data.
 
-Use `mo-2.1` to select Mo 2.1 explicitly. The `mo-latest` inference alias resolves to `mo-2.1`. Use a base model ID for [Model APIs](https://docs.modaic.dev/docs/model-apis/overview) and a workspace/model path for [serverless inference](https://docs.modaic.dev/docs/inference/overview).
+Use `mo-2.1` to select Mo 2.1 explicitly. The `mo-latest` inference alias resolves to `mo-2.1`. Use `cloudflare/clef-omni` for multimodal Noul, Choice, and Score inference across text, images, audio, and video. Use a base model ID for [Model APIs](https://docs.modaic.dev/docs/model-apis/overview) and a workspace/model path for [serverless inference](https://docs.modaic.dev/docs/inference/overview).
 
 Choose a fine-tuning base from the [managed training catalog](https://docs.modaic.dev/docs/models/supported-models). Both `head_only` and `lora` support Noul, Choice, and Score. Mo 2.1 also trains on Text, Number, Datetime, and Box, including mixed classification and extraction examples up to 32,768 tokens. D3 Ultra adds Box and Track, and the Perplexity Decider v1.3 models add Locate. Span is an inference output, not a fine-tuning label.
 
@@ -169,6 +169,13 @@ Put images in JSON `state` using
 `{ type: "image_url", image_url: { url: "https://..." } }` or a
 `data:image/...;base64,` URL. `mo-latest` accepts up to four images
 (PNG, JPEG, GIF, or WebP, 20 MB each). No separate image parameter is needed.
+
+For audio and video inference on `cloudflare/clef-omni` (or custom models fine-tuned from it), pass named inline `assets` (`AudioAsset`, `VideoAsset`, `ImageAsset`, or `InlineAsset`) with raw padded base64 in `dataBase64` (mapped to `data_base64` on the wire), and reference each asset ID anywhere in `state`, `questions[id].instructions`, or `questions[id].criteria`:
+
+- Audio: `{ type: "audio", format: "wav" | "mp3", dataBase64: "..." }` (up to 4 clips, max 300 s each).
+- Video: `{ type: "video", format: "mp4" | "webm", dataBase64: "..." }` (up to 2 clips, max 60 s each; sampled at 2 fps with synchronized audio when present).
+
+You can also embed inline data-URL content blocks in `state` (`{ type: "audio_url", audio_url: { url: "data:audio/mpeg;base64,..." } }`, `{ type: "input_audio", input_audio: { data: "...", format: "wav" | "mp3" } }`, or `{ type: "video_url", video_url: { url: "data:video/mp4;base64,..." } }`). Audio and video inputs require `cloudflare/clef-omni`.
 
 `predictions.create` calls `POST /systemone`. Direct inference needs no
 saved model. A task-specific model has stored questions and must be called
@@ -352,9 +359,7 @@ in `.spans`, and top-level `.confidence`; each candidate has `text`, `start`,
 `end`, and `confidence`, and `.span` is always `.spans[0]`. Offsets count UTF-16
 code units and end is exclusive. Box answers contain
 `box: {top, bottom, left, right}` normalized to [0, 1], and confidence.
-Pass inline `assets` to predictions.create, mapping an asset ID to
-`{type: "image", format: "png", dataBase64: "..."}`. Reference IDs in
-state, instructions or supported criteria; no separate upload is required.
+Pass inline `assets` to `predictions.create`, mapping an asset ID to an `ImageAsset` (`{ type: "image", format: "png" | "jpg" | "jpeg", dataBase64: "..." }`), `AudioAsset` (`{ type: "audio", format: "wav" | "mp3", dataBase64: "..." }`), or `VideoAsset` (`{ type: "video", format: "mp4" | "webm", dataBase64: "..." }`). Reference IDs in `state`, `instructions`, or supported `criteria`; no separate upload is required. Audio and video assets are supported on `cloudflare/clef-omni`.
 `mo-latest` resolves to `mo-2.1`.
 
 The API and SDK use the same `type: "span"` contract.
