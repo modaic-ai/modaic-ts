@@ -182,14 +182,12 @@ export interface StreamBinaryAsset {
   type?: "image" | "audio" | "video";
   format: "png" | "jpg" | "jpeg" | "wav" | "mp3" | "mp4" | "webm";
   data: Uint8Array | ArrayBuffer;
-  cache?: boolean;
 }
 
 export interface StreamBase64Asset {
   type?: "image" | "audio" | "video";
   format: "png" | "jpg" | "jpeg" | "wav" | "mp3" | "mp4" | "webm";
   dataBase64: string;
-  cache?: boolean;
 }
 
 export type StreamAssetInput = StreamBinaryAsset | StreamBase64Asset;
@@ -226,15 +224,11 @@ export interface StreamSendParams<Q extends DecisionQuestions = Record<string, Q
   exampleId?: string;
   capture?: boolean;
   dropPolicy?: StreamDropPolicy;
-  evictAssets?: string[];
 }
 
 export interface StreamReadyEvent {
   type: "ready";
   protocol: string;
-  sessionCacheEnabled: boolean;
-  maxHotAssets: number;
-  maxRamBytes: number;
 }
 
 export interface StreamResponseEvent<A = Answer> {
@@ -388,21 +382,12 @@ export function unpackBinaryStreamFrame(frame: Uint8Array | ArrayBuffer): Binary
 }
 
 function parseReadyEvent(raw: Record<string, unknown>): StreamReadyEvent {
-  if (
-    raw.type !== "ready"
-    || typeof raw.protocol !== "string"
-    || typeof raw.session_cache_enabled !== "boolean"
-    || typeof raw.max_hot_assets !== "number"
-    || typeof raw.max_ram_bytes !== "number"
-  ) {
+  if (raw.type !== "ready" || typeof raw.protocol !== "string") {
     throw new ModaicConnectionError("Deployment stream returned an invalid ready handshake.");
   }
   return {
     type: "ready",
     protocol: raw.protocol,
-    sessionCacheEnabled: raw.session_cache_enabled,
-    maxHotAssets: raw.max_hot_assets,
-    maxRamBytes: raw.max_ram_bytes,
   };
 }
 
@@ -607,14 +592,12 @@ export class DeploymentStream implements AsyncIterable<StreamEvent> {
             format: asset.format,
             part: partIndex,
             bytes: raw.byteLength,
-            ...(asset.cache ? { cache: true } : {}),
           };
         } else {
           wireAssets[assetId] = {
             ...(asset.type === undefined ? {} : { type: asset.type }),
             format: asset.format,
             data_base64: asset.dataBase64,
-            ...(asset.cache ? { cache: true } : {}),
           };
         }
       }
@@ -635,7 +618,6 @@ export class DeploymentStream implements AsyncIterable<StreamEvent> {
       id,
       drop_policy: params.dropPolicy ?? "fifo",
       request,
-      ...(params.evictAssets === undefined ? {} : { evict_assets: params.evictAssets }),
     };
 
     if (binaryParts.length > 0) {

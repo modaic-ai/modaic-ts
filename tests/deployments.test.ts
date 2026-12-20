@@ -495,9 +495,6 @@ describe("WebSocket System One streaming", () => {
         expect(stream.ready).toEqual({
           type: "ready",
           protocol: "systemone-ws-v1",
-          sessionCacheEnabled: true,
-          maxHotAssets: 64,
-          maxRamBytes: 1_073_741_824,
         });
 
         // 2. JSON text frame with decide() and hydrated primitives + Nullable
@@ -523,9 +520,8 @@ describe("WebSocket System One streaming", () => {
         const binaryResult = await stream.decide({
           state: { frame: "front_cam" },
           dropPolicy: "latest",
-          evictAssets: ["old_frame"],
           assets: {
-            front_cam: { type: "image", format: "jpeg", data: rawJpeg, cache: true },
+            front_cam: { type: "image", format: "jpeg", data: rawJpeg },
           },
           questions: {
             hazard: new Choice({
@@ -538,7 +534,6 @@ describe("WebSocket System One streaming", () => {
         expect(binaryResult.answers.hazard.choice).toBe("obstacle");
         expect(capture.binaryFrames).toHaveLength(1);
         expect(capture.binaryFrames[0]!.header.drop_policy).toBe("latest");
-        expect(capture.binaryFrames[0]!.header.evict_assets).toEqual(["old_frame"]);
         const sentRequest = capture.binaryFrames[0]!.header.request as Record<string, unknown>;
         const sentAssets = sentRequest.assets as Record<string, Record<string, unknown>>;
         expect(sentAssets.front_cam).toEqual({
@@ -546,7 +541,6 @@ describe("WebSocket System One streaming", () => {
           format: "jpeg",
           part: 0,
           bytes: rawJpeg.byteLength,
-          cache: true,
         });
         expect(Array.from(capture.binaryFrames[0]!.parts[0]!)).toEqual(Array.from(rawJpeg));
 
@@ -673,7 +667,7 @@ describe("WebSocket System One streaming", () => {
       { url: "wss://dp-prod-decider.api.modaic.dev/v1/systemone/stream", hasOptions: true },
       { url: "wss://dp-prod-decider.api.modaic.dev/v1/systemone/stream", hasOptions: false },
     ]);
-    expect(stream.ready.sessionCacheEnabled).toBe(false);
+    expect(stream.ready.protocol).toBe("systemone-ws-v1");
     await stream.close();
     expect(() => stream.send({ state: { a: 1 } })).toThrow(ModaicConnectionError);
   });
