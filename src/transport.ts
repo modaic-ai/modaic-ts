@@ -56,6 +56,14 @@ export class Transport {
     this.#fetch = fetchImplementation;
   }
 
+  get apiKey(): string {
+    return this.#apiKey;
+  }
+
+  get timeoutMs(): number {
+    return this.#timeoutMs;
+  }
+
   async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
     const deadline = performance.now() + this.#timeoutMs;
     const delays = [100, 200, 400, 800, 1600];

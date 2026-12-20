@@ -9,6 +9,44 @@ export {
   Protege,
 } from "./client.js";
 export { FineTunes, Resources, Uploads } from "./training.js";
+export {
+  Deployments,
+  DeploymentStream,
+  packBinaryStreamFrame,
+  unpackBinaryStreamFrame,
+  resolveStreamUrl,
+} from "./deployments.js";
+export type {
+  BinaryStreamFrame,
+  CreateDeploymentParams,
+  Deployment,
+  DeploymentBilling,
+  DeploymentEvent,
+  DeploymentEventList,
+  DeploymentList,
+  DeploymentOptionModel,
+  DeploymentOptionRegion,
+  DeploymentOptions,
+  DeploymentScaling,
+  DeploymentStatus,
+  DeploymentWorkspace,
+  ListDeploymentsParams,
+  StreamAssetInput,
+  StreamBase64Asset,
+  StreamBinaryAsset,
+  StreamConnectOptions,
+  StreamDropPolicy,
+  StreamDroppedEvent,
+  StreamErrorEvent,
+  StreamEvent,
+  StreamReadyEvent,
+  StreamResponseEvent,
+  StreamSendParams,
+  StreamWebSocketConstructor,
+  StreamWebSocketLike,
+  UpdateDeploymentParams,
+  WaitDeploymentOptions,
+} from "./deployments.js";
 export type { ClientOptions } from "./client.js";
 export { Choice, Noul, Score, Nullable, Datetime, Text, Span, Number, Date, Time, Box } from "./questions.js";
 export { VERSION } from "./version.js";
