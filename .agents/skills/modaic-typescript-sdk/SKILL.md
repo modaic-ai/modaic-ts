@@ -390,3 +390,29 @@ the latest retained checkpoint. Use the same workspace, base model, training
 mode, datasets (including validation and evaluation), and compatible optimizer
 settings. Increase total epochs to train further. An explicit `model@revision`
 and `fromCheckpoint` cannot be combined.
+
+## Dedicated deployments and WebSocket streaming
+
+`client.deployments` manages dedicated GPU deployments for any supported base model or custom repository:
+- Lifecycle: `options()`, `create({ workspace, model, region, wait: true })`, `list(params?)`, `get(deploymentId)`, `update(deploymentId, params)`, `wait(deploymentId)`, `pause(deploymentId)` *(scales to 0)*, `resume(deploymentId)`, `delete(deploymentId)` *(permanently removes)*, and `events(deploymentId)`.
+- WebSocket streaming (`systemone-ws-v1`, supported across all dedicated models): `await client.deployments.stream(deploymentId, { dropPolicy: "fifo" | "latest", questions })` connects to `wss://<dedicated-host>/v1/systemone/stream` with `Authorization: Bearer <apiKey>`, awaits `{"type": "ready", ...}`, and automatically packs `Uint8Array` / `ArrayBuffer` asset `data` into zero-base64 binary `"part"` frames.
+- Every sent frame uses `{"id": "...", "drop_policy": "...", "request": <SystemOneRequest>}` and receives one typed event (`type: "response" | "dropped" | "error"`). Supports `stream.decide(...)`, `stream.send(...)` + `for await (const event of stream)`, and `await using`.
+
+```ts
+const dep = await client.deployments.create({
+  workspace: "acme",
+  model: "mo-latest",
+  region: "us-east",
+  wait: true,
+});
+try {
+  await using stream = await client.deployments.stream(dep.id, { dropPolicy: "latest" });
+  const res = await stream.decide({
+    state: "Frame: @frame",
+    assets: { "@frame": { type: "image", format: "jpeg", data: jpegBytes } },
+    questions: { clear: new Choice({ criteria: { yes: "Clear", no: "Blocked" } }) },
+  });
+} finally {
+  await client.deployments.pause(dep.id); // or client.deployments.delete(dep.id)
+}
+```
