@@ -25,6 +25,8 @@ export type DeploymentStatus =
   | "deleted"
   | "failed";
 
+export type DeploymentNetworkTier = "standard" | "low_latency";
+
 export interface DeploymentWorkspace {
   id: string;
   kind: "user" | "organization" | (string & {});
@@ -68,6 +70,7 @@ export interface Deployment {
   region: string;
   regions: string[];
   gpu: string;
+  networkTier?: DeploymentNetworkTier;
   scaleToZero: boolean;
   scaling: DeploymentScaling;
   overflowPolicy: string;
@@ -119,6 +122,7 @@ export interface CreateDeploymentParams {
   region?: string;
   regions?: string[];
   gpu?: string;
+  networkTier?: DeploymentNetworkTier;
   scaleToZero?: boolean;
   minReplicas?: number;
   maxReplicas?: number;
@@ -137,6 +141,7 @@ export interface UpdateDeploymentParams {
   name?: string;
   revision?: string;
   regions?: string[];
+  networkTier?: DeploymentNetworkTier;
   scaleToZero?: boolean;
   minReplicas?: number;
   maxReplicas?: number;

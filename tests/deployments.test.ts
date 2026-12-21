@@ -15,6 +15,7 @@ import type {
   ClientOptions,
   Deployment,
   DeploymentEvent,
+  DeploymentNetworkTier,
   DeploymentOptions,
   DeploymentStatus,
   StreamEvent,
@@ -44,6 +45,7 @@ function makeDeployment(overrides: Partial<Deployment> = {}): Deployment {
     region: "us-east",
     regions: ["us-east"],
     gpu: "H100",
+    networkTier: "standard",
     scaleToZero: false,
     scaling: {
       minReplicas: 1,
@@ -123,7 +125,10 @@ describe("deployments REST lifecycle", () => {
         return Response.json(optionsPayload);
       }
       if (request.method === "POST" && path === "/api/v1/deployments") {
-        return Response.json({ deployment: makeDeployment({ status: "provisioning" }) }, { status: 202 });
+        return Response.json(
+          { deployment: makeDeployment({ status: "provisioning", networkTier: "low_latency" }) },
+          { status: 202 },
+        );
       }
       if (request.method === "GET" && path === "/api/v1/deployments") {
         return Response.json({ deployments: [makeDeployment()] });
@@ -132,7 +137,13 @@ describe("deployments REST lifecycle", () => {
         return Response.json(makeDeployment());
       }
       if (request.method === "PATCH" && path === `/api/v1/deployments/${DEPLOYMENT_ID}`) {
-        return Response.json(makeDeployment({ name: "renamed", scaling: { ...makeDeployment().scaling, maxReplicas: 8 } }));
+        return Response.json(
+          makeDeployment({
+            name: "renamed",
+            networkTier: "standard",
+            scaling: { ...makeDeployment().scaling, maxReplicas: 8 },
+          }),
+        );
       }
       if (request.method === "POST" && path === `/api/v1/deployments/${DEPLOYMENT_ID}/pause`) {
         return Response.json(makeDeployment({ status: "paused", pausedAt: "2026-12-20T18:05:00Z" }));
@@ -154,12 +165,14 @@ describe("deployments REST lifecycle", () => {
     expect(opts.models).toHaveLength(1);
     expect(opts.regions).toHaveLength(2);
 
+    const tier: DeploymentNetworkTier = "low_latency";
     const created = await modaic.deployments.create({
       workspace: "acme",
       model: "mo-2.1",
       name: "prod-decider",
       regions: ["us-east"],
       gpu: "H100",
+      networkTier: tier,
       minReplicas: 1,
       maxReplicas: 4,
       targetConcurrency: 8,
@@ -167,6 +180,7 @@ describe("deployments REST lifecycle", () => {
     });
     expect(created.id).toBe(DEPLOYMENT_ID);
     expect(created.status).toBe("provisioning");
+    expect(created.networkTier).toBe("low_latency");
     expect(requests[1]!.headers.get("idempotency-key")).toBe("dep-create-1");
     expect(requests[1]!.body).toEqual({
       workspace: "acme",
@@ -174,6 +188,7 @@ describe("deployments REST lifecycle", () => {
       name: "prod-decider",
       regions: ["us-east"],
       gpu: "H100",
+      networkTier: "low_latency",
       minReplicas: 1,
       maxReplicas: 4,
       targetConcurrency: 8,
@@ -201,11 +216,13 @@ describe("deployments REST lifecycle", () => {
 
     const updated = await modaic.deployments.update(DEPLOYMENT_ID, {
       name: "renamed",
+      networkTier: "standard",
       maxReplicas: 8,
     });
     expect(updated.name).toBe("renamed");
+    expect(updated.networkTier).toBe("standard");
     expect(updated.scaling.maxReplicas).toBe(8);
-    expect(requests[4]!.body).toEqual({ name: "renamed", maxReplicas: 8 });
+    expect(requests[4]!.body).toEqual({ name: "renamed", networkTier: "standard", maxReplicas: 8 });
 
     const paused = await modaic.deployments.pause(DEPLOYMENT_ID);
     expect(paused.status).toBe("paused");
