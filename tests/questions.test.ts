@@ -36,7 +36,7 @@ test("question constructors serialize to the existing API contract", async () =>
   const model = await client.models.create({ workspace: "acme", slug: "support", model: "mo-2.1", questions });
   await model.decisions.create({ state: "Charged twice", questions });
   await client.models.update("acme/support", { questions });
-  expect(paths).toEqual(["/api/v1/systemone", "/api/v1/models", "/api/v1/systemone", "/api/v1/models/acme/support"]);
+  expect(paths).toEqual(["/v1/systemone", "/v1/models", "/v1/systemone", "/v1/models/acme/support"]);
 });
 
 test("score needs at least one criterion", () => {

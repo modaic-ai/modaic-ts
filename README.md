@@ -76,7 +76,7 @@ const result = await modaic.predictions.create({
 console.log(result.answers.priority);
 ```
 
-The API URL defaults to `https://modaic.dev/api/v1`.
+The API URL defaults to `https://api.modaic.dev/v1`.
 
 ## Typed responses
 

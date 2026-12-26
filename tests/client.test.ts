@@ -431,7 +431,7 @@ describe("regressions for model-bound resources", () => {
     } });
     const job = await client.instructionOptimizations.create({ model: "mo-latest", destination: "acme/triage", trainingFile: "train", validationFile: "validation", evalOnlyDataset: "heldout", idempotencyKey: "optimization-dataset-1" });
     expect(requests).toHaveLength(1);
-    expect(new URL(requests[0]!.url).pathname).toBe("/api/v1/instruction-optimizations");
+    expect(new URL(requests[0]!.url).pathname).toBe("/v1/instruction-optimizations");
     expect(await requests[0]!.json()).toEqual({ model: "mo-latest", destination: "acme/triage", training_file: "train", validation_file: "validation", eval_only_dataset: "heldout", reflection: { seed: 0 } });
     expect(job.training_file).toBe("train");
     expect(job.datasetCommitSha).toBe("a".repeat(40));

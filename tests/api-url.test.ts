@@ -32,11 +32,11 @@ test.each([
 });
 
 test.each([
-  [undefined, undefined, "https://modaic.dev/api/v1"],
+  [undefined, undefined, "https://api.modaic.dev/v1"],
   [undefined, "https://env.example/v1/", "https://env.example/v1"],
   ["https://option.example/api/v1///", undefined, "https://option.example/api/v1"],
   ["https://option.example/v1", "https://env.example/v1", "https://option.example/v1"],
-  [undefined, "", "https://modaic.dev/api/v1"],
+  [undefined, "", "https://api.modaic.dev/v1"],
   ["", "https://env.example/v1", "https://env.example/v1"],
 ])("API URL option=%s environment=%s", async (option, envUrl, expected) => {
   const previous = process.env.MODAIC_API_URL;

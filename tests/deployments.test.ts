@@ -56,7 +56,7 @@ function makeDeployment(overrides: Partial<Deployment> = {}): Deployment {
       scaledownWindowSeconds: 300,
     },
     overflowPolicy: "reject",
-    endpointUrl: "https://modaic.dev/api/v1/systemone",
+    endpointUrl: "https://api.modaic.dev/v1/systemone",
     directEndpointUrl: "https://dp-prod-decider.api.modaic.dev/v1/systemone",
     billing: {
       hourlyRateCents: 350,
