@@ -110,6 +110,7 @@ export interface DeploymentOptionRegion {
 export interface DeploymentOptions {
   models: DeploymentOptionModel[];
   regions: DeploymentOptionRegion[];
+  networkTiers?: DeploymentNetworkTier[];
   maxReplicasPerWorkspace: number;
   [key: string]: unknown;
 }

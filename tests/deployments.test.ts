@@ -107,6 +107,7 @@ describe("deployments REST lifecycle", () => {
     const optionsPayload: DeploymentOptions = {
       models: [{ id: "mo-2.1", displayName: "Mo 2.1", gpus: ["H100", "L40S"], defaultGpu: "H100" }],
       regions: [{ id: "us-east", name: "US East" }, { id: "eu-west", name: "EU West" }],
+      networkTiers: ["standard", "low_latency"],
       maxReplicasPerWorkspace: 16,
     };
     const eventPayload: DeploymentEvent = {
@@ -161,6 +162,8 @@ describe("deployments REST lifecycle", () => {
     });
 
     const opts = await modaic.deployments.options();
+    const tiers: DeploymentNetworkTier[] | undefined = opts.networkTiers;
+    expect(tiers).toEqual(["standard", "low_latency"]);
     expect(opts.maxReplicasPerWorkspace).toBe(16);
     expect(opts.models).toHaveLength(1);
     expect(opts.regions).toHaveLength(2);
