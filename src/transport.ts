@@ -1,6 +1,6 @@
 import { ModaicAPIError, ModaicConnectionError, ModaicTimeoutError } from "./errors.js";
 
-const DEFAULT_BASE_URL = "https://modaic.dev/api/v1";
+const DEFAULT_BASE_URL = "https://api.modaic.dev/v1";
 
 type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
