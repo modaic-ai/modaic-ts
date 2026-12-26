@@ -24,6 +24,7 @@ export type {
   DeploymentEvent,
   DeploymentEventList,
   DeploymentList,
+  DeploymentNetworkTier,
   DeploymentOptionModel,
   DeploymentOptionRegion,
   DeploymentOptions,
